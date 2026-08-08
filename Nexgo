@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nexgocart — Next-gen shopping, delivered fast.</title>
+<meta name="description" content="Nexgocart: order groceries, dairy, beverages and snacks in Assam. We confirm on WhatsApp." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --tea-900:#0F2E22;
+    --tea-700:#1B4332;
+    --leaf-500:#4E9F6F;
+    --leaf-400:#6FBF8B;
+    --leaf-100:#E5F3EA;
+    --turmeric-500:#EFA300;
+    --turmeric-600:#D68E00;
+    --cream:#FBF8F1;
+    --paper:#FFFFFF;
+    --ink-900:#20302A;
+    --ink-600:#5B6D64;
+    --ink-400:#8A9A92;
+    --coral-500:#E15238;
+    --line:#E4E0D3;
+    --radius-s:8px;
+    --radius-m:14px;
+    --radius-l:22px;
+    --shadow-card:0 2px 10px rgba(15,46,34,0.07), 0 1px 2px rgba(15,46,34,0.06);
+    --shadow-float:0 10px 28px rgba(15,46,34,0.28);
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:'Manrope', system-ui, sans-serif;
+    background:var(--cream);
+    color:var(--ink-900);
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Fraunces', Georgia, serif;
+    font-weight:600;
+    letter-spacing:-0.01em;
+  }
+  img{max-width:100%; display:block;}
+  button{font-family:inherit;}
+  a{color:inherit;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+
+  /* ---------- Texture backdrop ---------- */
+  .field-texture{
+    position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background:
+      radial-gradient(circle at 100% 0%, rgba(78,159,111,0.10), transparent 45%),
+      radial-gradient(circle at 0% 100%, rgba(239,163,0,0.08), transparent 40%);
+  }
+
+  /* ---------- Header ---------- */
+  header.shop-header{
+    position:sticky; top:0; z-index:40;
+    background:var(--tea-700);
+    color:var(--cream);
+    padding:18px 18px 16px;
+    box-shadow:0 4px 16px rgba(15,46,34,0.18);
+  }
+  .header-inner{
+    max-width:1100px; margin:0 auto;
+    display:flex; align-items:center; gap:14px;
+  }
+  .mark{
+    width:46px; height:46px; flex:0 0 auto;
+    border-radius:12px;
+    background:linear-gradient(155deg, var(--leaf-400), var(--tea-900));
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces', serif; font-weight:700; font-size:20px;
+    color:var(--cream);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,0.15);
+  }
+  .shop-name{
+    font-size:22px; line-height:1.05; margin:0; color:#fff;
+  }
+  .shop-meta{
+    margin:3px 0 0; font-size:12.5px; color:var(--leaf-100);
+    display:flex; flex-wrap:wrap; gap:4px 10px; opacity:0.92;
+  }
+  .shop-meta .dot{opacity:0.5;}
+  .tagline-strip{
+    max-width:1100px; margin:12px auto 0;
+    font-size:13px; color:var(--leaf-100);
+    border-top:1px solid rgba(255,255,255,0.14);
+    padding-top:10px;
+    font-style:italic;
+    font-family:'Fraunces', serif;
+    font-weight:500;
+  }
+
+  /* ---------- Category filter ---------- */
+  .filter-bar{
+    position:sticky; top:78px; z-index:35;
+    background:var(--cream);
+    padding:12px 16px;
+    border-bottom:1px solid var(--line);
+    overflow-x:auto;
+    scrollbar-width:none;
+  }
+  .filter-bar::-webkit-scrollbar{display:none;}
+  .filter-row{
+    max-width:1100px; margin:0 auto;
+    display:flex; gap:8px;
+  }
+  .chip{
+    flex:0 0 auto;
+    padding:8px 16px;
+    border-radius:999px;
+    border:1.5px solid var(--line);
+    background:var(--paper);
+    color:var(--ink-600);
+    font-size:13.5px; font-weight:700;
+    cursor:pointer;
+    white-space:nowrap;
+    transition:background .15s ease, color .15s ease, border-color .15s ease, transform .1s ease;
+  }
+  .chip:active{transform:scale(0.96);}
+  .chip.active{
+    background:var(--tea-700);
+    border-color:var(--tea-700);
+    color:#fff;
+  }
+
+  /* ---------- Layout ---------- */
+  main{max-width:1100px; margin:0 auto; padding:20px 16px 120px;}
+
+  .section-label{
+    display:flex; align-items:baseline; justify-content:space-between;
+    margin:22px 2px 12px;
+  }
+  .section-label h2{font-size:19px; margin:0; color:var(--tea-900);}
+  .section-label span{font-size:12.5px; color:var(--ink-400); font-weight:600;}
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:12px;
+  }
+  @media (min-width:560px){
+    .grid{grid-template-columns:repeat(3, 1fr);}
+  }
+  @media (min-width:820px){
+    .grid{grid-template-columns:repeat(4, 1fr);}
+  }
+
+  /* ---------- Product card ---------- */
+  .card{
+    background:var(--paper);
+    border-radius:var(--radius-m);
+    overflow:hidden;
+    box-shadow:var(--shadow-card);
+    display:flex; flex-direction:column;
+    position:relative;
+    animation:riseIn .35s ease both;
+  }
+  @keyframes riseIn{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
+
+  .card-img-wrap{
+    position:relative;
+    aspect-ratio:1/1;
+    background:var(--leaf-100);
+    overflow:hidden;
+  }
+  .card-img-wrap img{width:100%; height:100%; object-fit:cover;}
+  .cat-pill{
+    position:absolute; top:8px; left:8px;
+    background:rgba(15,46,34,0.72);
+    color:#fff;
+    font-size:10px; font-weight:700; letter-spacing:0.02em;
+    text-transform:uppercase;
+    padding:4px 8px;
+    border-radius:999px;
+    backdrop-filter:blur(2px);
+  }
+  .price-tag{
+    position:absolute; bottom:-1px; right:10px;
+    background:var(--turmeric-500);
+    color:var(--tea-900);
+    font-family:'Fraunces', serif; font-weight:700;
+    font-size:14px;
+    padding:5px 10px 6px;
+    border-radius:8px 8px 0 0;
+    box-shadow:0 -2px 6px rgba(0,0,0,0.12);
+  }
+  .card-body{
+    padding:10px 12px 12px;
+    display:flex; flex-direction:column; gap:4px; flex:1;
+  }
+  .card-name{font-size:14px; font-weight:700; color:var(--ink-900); line-height:1.25;}
+  .card-desc{font-size:12px; color:var(--ink-600); line-height:1.35; flex:1;}
+
+  .add-btn{
+    margin-top:8px;
+    border:none;
+    background:var(--tea-700);
+    color:#fff;
+    font-weight:700;
+    font-size:13px;
+    padding:9px 10px;
+    border-radius:var(--radius-s);
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    transition:background .15s ease, transform .1s ease;
+  }
+  .add-btn:hover{background:var(--leaf-500);}
+  .add-btn:active{transform:scale(0.97);}
+  .add-btn.added{background:var(--leaf-500);}
+
+  .qty-stepper{
+    margin-top:8px;
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--leaf-100);
+    border-radius:var(--radius-s);
+    padding:4px;
+  }
+  .qty-stepper button{
+    width:28px; height:28px;
+    border:none; border-radius:6px;
+    background:#fff;
+    color:var(--tea-700);
+    font-size:16px; font-weight:800;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 1px 2px rgba(0,0,0,0.08);
+  }
+  .qty-stepper .qty-num{font-weight:800; font-size:14px; color:var(--tea-900);}
+
+  /* ---------- Floating buttons ---------- */
+  .float-stack{
+    position:fixed; right:16px; bottom:18px; z-index:60;
+    display:flex; flex-direction:column; gap:12px; align-items:flex-end;
+  }
+  .fab{
+    width:56px; height:56px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:var(--shadow-float);
+    border:none; cursor:pointer;
+    transition:transform .15s ease;
+    text-decoration:none;
+  }
+  .fab:active{transform:scale(0.93);}
+  .fab-wa{background:#25D366; color:#fff;}
+  .fab-cart{background:var(--turmeric-500); color:var(--tea-900); position:relative;}
+  .cart-badge{
+    position:absolute; top:-4px; right:-4px;
+    background:var(--coral-500);
+    color:#fff;
+    font-size:11px; font-weight:800;
+    min-width:20px; height:20px;
+    border-radius:999px;
+    display:flex; align-items:center; justify-content:center;
+    padding:0 4px;
+    box-shadow:0 0 0 2px var(--cream);
+  }
+
+  /* ---------- Cart drawer ---------- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(15,46,34,0.45);
+    z-index:70; opacity:0; pointer-events:none;
+    transition:opacity .2s ease;
+  }
+  .overlay.open{opacity:1; pointer-events:auto;}
+
+  .drawer{
+    position:fixed; right:0; top:0; bottom:0;
+    width:min(420px, 100%);
+    background:var(--cream);
+    z-index:80;
+    transform:translateX(100%);
+    transition:transform .28s cubic-bezier(.32,.72,.35,1);
+    display:flex; flex-direction:column;
+    box-shadow:-8px 0 24px rgba(0,0,0,0.15);
+  }
+  .drawer.open{transform:translateX(0);}
+  .drawer-head{
+    padding:18px 18px 14px;
+    background:var(--tea-700); color:#fff;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .drawer-head h2{margin:0; font-size:19px;}
+  .close-btn{
+    width:32px; height:32px; border-radius:50%;
+    border:none; background:rgba(255,255,255,0.15); color:#fff;
+    font-size:16px; cursor:pointer;
+  }
+  .drawer-body{flex:1; overflow-y:auto; padding:14px 16px;}
+  .empty-cart{
+    text-align:center; color:var(--ink-400); padding:40px 20px; font-size:14px;
+  }
+  .cart-line{
+    display:flex; gap:10px;
+    padding:10px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .cart-line img{width:56px; height:56px; border-radius:8px; object-fit:cover; flex:0 0 auto;}
+  .cart-line-info{flex:1; min-width:0;}
+  .cart-line-name{font-size:13.5px; font-weight:700; color:var(--ink-900);}
+  .cart-line-price{font-size:12px; color:var(--ink-600); margin-top:2px;}
+  .cart-line-actions{
+    display:flex; align-items:center; justify-content:space-between; margin-top:6px;
+  }
+  .mini-stepper{display:flex; align-items:center; gap:8px;}
+  .mini-stepper button{
+    width:22px; height:22px; border-radius:6px; border:1px solid var(--line);
+    background:#fff; font-weight:800; cursor:pointer; color:var(--tea-700);
+  }
+  .remove-link{
+    font-size:11.5px; color:var(--coral-500); font-weight:700;
+    background:none; border:none; cursor:pointer; padding:0;
+  }
+  .line-total{font-size:13px; font-weight:800; color:var(--tea-900); white-space:nowrap;}
+
+  .drawer-foot{
+    padding:14px 16px 18px;
+    border-top:1px solid var(--line);
+    background:var(--paper);
+  }
+  .total-row{
+    display:flex; justify-content:space-between; align-items:baseline;
+    margin-bottom:12px;
+  }
+  .total-row .label{font-size:13px; color:var(--ink-600); font-weight:700;}
+  .total-row .amount{font-family:'Fraunces', serif; font-size:24px; font-weight:700; color:var(--tea-900);}
+  .checkout-btn{
+    width:100%; border:none; background:var(--turmeric-500); color:var(--tea-900);
+    font-weight:800; font-size:15px; padding:14px; border-radius:var(--radius-s);
+    cursor:pointer;
+  }
+  .checkout-btn:disabled{opacity:0.5; cursor:not-allowed;}
+
+  /* ---------- Checkout / confirmation panels inside drawer ---------- */
+  .panel{padding:16px;}
+  .field{margin-bottom:14px;}
+  .field label{
+    display:block; font-size:12.5px; font-weight:700; color:var(--ink-600);
+    margin-bottom:5px;
+  }
+  .field input, .field textarea{
+    width:100%; border:1.5px solid var(--line); border-radius:var(--radius-s);
+    padding:11px 12px; font-size:14px; font-family:inherit; color:var(--ink-900);
+    background:#fff;
+  }
+  .field input:focus, .field textarea:focus{
+    outline:none; border-color:var(--leaf-500); box-shadow:0 0 0 3px rgba(78,159,111,0.18);
+  }
+  .field textarea{resize:vertical; min-height:64px;}
+  .back-link{
+    background:none; border:none; color:var(--tea-700); font-weight:700; font-size:13px;
+    cursor:pointer; padding:0; margin-bottom:12px; display:flex; align-items:center; gap:4px;
+  }
+  .order-summary-box{
+    background:var(--leaf-100); border-radius:var(--radius-s); padding:12px;
+    font-size:12.5px; color:var(--tea-900); margin-bottom:16px; line-height:1.6;
+  }
+
+  .confirm-panel{
+    padding:32px 22px; text-align:center;
+  }
+  .confirm-icon{
+    width:64px; height:64px; margin:0 auto 16px;
+    border-radius:50%; background:var(--leaf-500); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-size:30px;
+  }
+  .confirm-panel h3{margin:0 0 8px; font-size:20px; color:var(--tea-900);}
+  .confirm-panel p{margin:0 0 22px; font-size:13.5px; color:var(--ink-600); line-height:1.5;}
+  .wa-cta{
+    display:inline-flex; align-items:center; gap:8px;
+    background:#25D366; color:#fff; text-decoration:none;
+    padding:13px 20px; border-radius:var(--radius-s); font-weight:800; font-size:14px;
+  }
+
+  /* ---------- Footer ---------- */
+  footer{
+    max-width:1100px; margin:20px auto 0; padding:20px 16px 40px;
+    color:var(--ink-400); font-size:12px; text-align:center;
+  }
+
+  .visually-hidden{
+    position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0);
+  }
+
+  :focus-visible{outline:2.5px solid var(--leaf-500); outline-offset:2px;}
+</style>
+</head>
+<body>
+<div class="field-texture"></div>
+
+<header class="shop-header">
+  <div class="header-inner">
+    <div class="mark">N</div>
+    <div>
+      <h1 class="shop-name">Nexgocart</h1>
+      <div class="shop-meta">
+        <span>📍 Assam</span>
+        <span class="dot">•</span>
+        <span>General Shopping</span>
+      </div>
+    </div>
+  </div>
+  <div class="tagline-strip">Next-gen shopping, delivered fast.</div>
+</header>
+
+<nav class="filter-bar" aria-label="Category filter">
+  <div class="filter-row" id="filterRow"></div>
+</nav>
+
+<main>
+  <div class="section-label">
+    <h2>Shop the catalog</h2>
+    <span id="itemCount">— items</span>
+  </div>
+  <div class="grid" id="productGrid"></div>
+</main>
+
+<footer>
+  Nexgocart, Assam · Call/WhatsApp 9706136006 · Orders confirmed on WhatsApp before delivery
+</footer>
+
+<div class="float-stack">
+  <a class="fab fab-wa" href="https://wa.me/919706136006" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.28-1.38a9.9 9.9 0 0 0 4.76 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.86 9.86 0 0 0 12.04 2zm5.8 14.09c-.24.68-1.4 1.33-1.93 1.4-.49.07-1.1.1-1.79-.11-.41-.13-.94-.3-1.62-.6-2.85-1.23-4.71-4.1-4.85-4.29-.14-.19-1.16-1.54-1.16-2.94s.73-2.09.99-2.38c.26-.28.56-.35.75-.35h.54c.17 0 .4-.06.63.48.24.55.8 1.92.87 2.06.07.14.12.3.02.49-.09.19-.14.3-.28.46-.14.16-.29.36-.42.48-.14.14-.28.29-.12.57.16.28.71 1.17 1.53 1.9 1.05.94 1.94 1.23 2.22 1.37.28.14.44.12.61-.07.16-.19.68-.79.87-1.06.19-.28.37-.23.63-.14.26.09 1.63.77 1.91.91.28.14.47.21.53.33.07.12.07.68-.17 1.36z"/></svg>
+  </a>
+  <button class="fab fab-cart" id="cartFab" aria-label="Open cart">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+    <span class="cart-badge" id="cartBadge" style="display:none;">0</span>
+  </button>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-label="Shopping cart">
+  <div id="drawerContent"></div>
+</aside>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= DATA ================= */
+  var PRODUCTS = [
+    {id:"p1", name:"Aashirvaad Atta (5kg)", price:280, cat:"Groceries", img:"https://i.ibb.co/yFr0P33p/image.jpg", desc:"Premium whole wheat flour"},
+    {id:"p2", name:"Amul Butter (500g)", price:280, cat:"Dairy", img:"https://i.ibb.co/chKzpf73/image.jpg", desc:"Fresh salted butter"},
+    {id:"p3", name:"Fortune Refined Oil (1L)", price:145, cat:"Groceries", img:"https://i.ibb.co/PG9tSjFw/image.jpg", desc:"Healthy cooking oil"},
+    {id:"p4", name:"Tata Tea Gold (500g)", price:320, cat:"Beverages", img:"https://i.ibb.co/bR8R0BvV/IMG-0895.jpg", desc:"Rich taste & aroma"},
+    {id:"p5", name:"Amul Taaza Milk (1L)", price:68, cat:"Dairy", img:"https://i.ibb.co/yFr0P33p/image.jpg", desc:"Fresh toned milk"},
+    {id:"p6", name:"Basmati Rice (5kg)", price:450, cat:"Groceries", img:"https://i.ibb.co/chKzpf73/image.jpg", desc:"Long grain aromatic rice"},
+    {id:"p7", name:"Maggi Noodle Pack (12-pack)", price:168, cat:"Snacks", img:"https://i.ibb.co/PG9tSjFw/image.jpg", desc:"2-minute instant noodles"},
+    {id:"p8", name:"Nescafe Classic Coffee (100g)", price:310, cat:"Beverages", img:"https://i.ibb.co/bR8R0BvV/IMG-0895.jpg", desc:"100% pure instant coffee"}
+  ];
+
+  var CATEGORIES = ["All"].concat(Array.from(new Set(PRODUCTS.map(function(p){return p.cat;}))));
+
+  var SHOP_PHONE = "919706136006";
+  var FORMSPREE_ENDPOINT = "https://formspree.io/f/YOUR_FORM_ID"; // <-- replace YOUR_FORM_ID with your real Formspree form ID
+
+  /* ================= STATE ================= */
+  var activeCategory = "All";
+  var cart = loadCart(); // { productId: qty }
+  var drawerView = "cart"; // 'cart' | 'checkout' | 'confirm'
+  var lastOrderSummary = "";
+
+  function loadCart(){
+    try{
+      var raw = localStorage.getItem("nexgocart_cart");
+      return raw ? JSON.parse(raw) : {};
+    }catch(e){ return {}; }
+  }
+  function saveCart(){
+    try{ localStorage.setItem("nexgocart_cart", JSON.stringify(cart)); }catch(e){}
+  }
+
+  function findProduct(id){
+    for(var i=0;i<PRODUCTS.length;i++){ if(PRODUCTS[i].id===id) return PRODUCTS[i]; }
+    return null;
+  }
+  function cartCount(){
+    var n=0; for(var k in cart){ n += cart[k]; } return n;
+  }
+  function cartTotal(){
+    var t=0; for(var k in cart){ var p=findProduct(k); if(p) t += p.price*cart[k]; } return t;
+  }
+  function inr(n){ return "₹" + n.toLocaleString("en-IN"); }
+
+  /* ================= RENDER: FILTER BAR ================= */
+  var filterRow = document.getElementById("filterRow");
+  function renderFilters(){
+    filterRow.innerHTML = "";
+    CATEGORIES.forEach(function(cat){
+      var btn = document.createElement("button");
+      btn.className = "chip" + (cat===activeCategory ? " active":"");
+      btn.textContent = cat;
+      btn.setAttribute("aria-pressed", cat===activeCategory ? "true":"false");
+      btn.addEventListener("click", function(){
+        activeCategory = cat;
+        renderFilters();
+        renderGrid();
+      });
+      filterRow.appendChild(btn);
+    });
+  }
+
+  /* ================= RENDER: PRODUCT GRID ================= */
+  var grid = document.getElementById("productGrid");
+  var itemCountEl = document.getElementById("itemCount");
+
+  function renderGrid(){
+    var list = activeCategory==="All" ? PRODUCTS : PRODUCTS.filter(function(p){ return p.cat===activeCategory; });
+    itemCountEl.textContent = list.length + (list.length===1 ? " item" : " items");
+    grid.innerHTML = "";
+    list.forEach(function(p){
+      var qty = cart[p.id] || 0;
+      var card = document.createElement("article");
+      card.className = "card";
+
+      var controlsHtml = qty>0
+        ? '<div class="qty-stepper">' +
+            '<button type="button" class="qty-dec" aria-label="Decrease quantity">−</button>' +
+            '<span class="qty-num">'+qty+'</span>' +
+            '<button type="button" class="qty-inc" aria-label="Increase quantity">+</button>' +
+          '</div>'
+        : '<button type="button" class="add-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg> Add to cart</button>';
+
+      card.innerHTML =
+        '<div class="card-img-wrap">' +
+          '<span class="cat-pill">'+p.cat+'</span>' +
+          '<img src="'+p.img+'" alt="'+p.name+'" loading="lazy" />' +
+          '<span class="price-tag">'+inr(p.price)+'</span>' +
+        
